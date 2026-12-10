@@ -1,7 +1,5 @@
 # AIC 2026 多模态检测：合规安全后处理与 DETR 机理准则
 
-> ⚠️ **历史文档（2026-10-31 标注）**：本文记录 2026-10 早期 V9–V23 时期的合规后处理探索与 640 分辨率实测。其中"每图 60 框 / 总框 7,000–7,200 / τ=0.505 强制 / 0.5671 高分"等数值已被 CLAUDE §5 与 MODEL_RECORDS §四十六撤回。**现行规则：每图 ≤100 框（AGENTS 红线 4）、阈值只在有标注验证集定、禁多模型集成（AGENTS 红线 8）**；本文保留为"为什么最终选择单模型内生化"的推演史料。
-
 > **记录时间**: 2026-10-01 04:30 CST  
 > **状态**: 核心方法论与纪律红线（已在本地真实验证集 200 张完成数学与实测闭环）  
 > **归档位置**: `docs/05_postprocessing_and_inference/SAFE_POSTPROCESSING_GUIDELINES.md`
@@ -120,7 +118,7 @@ $$\text{安全后处理} = \text{原生单尺度 640} + (\tau = 0.015 \sim 0.02 
 
 ### 3. Sovereign V23 标准生产后处理流水线 SOP
 
-针对 Sovereign V23 超高清 2048 旗舰模型，官方提交包生成必须强制执行 Compact 压框流水线（由 [`scripts/inference/generate_sovereign_v23_submissions.py`](../../scripts/inference/generate_sovereign_v23_submissions.py) 驱动）：
+针对 Sovereign V23 超高清 2048 旗舰模型，官方提交包生成必须强制执行 Compact 压框流水线（由 [`scripts/inference/generate_sovereign_v23_submissions.py`](file:///home/constant/CodeBuddy/Dev/AIC/scripts/inference/generate_sovereign_v23_submissions.py) 驱动）：
 
 ```python
 # Compact 压框核心参数规范

@@ -342,27 +342,19 @@ class RandomDNDTNightify(T.Transform):
 
     IR/Depth (channels >= 3) are illumination-invariant and pass through untouched,
     so this is safe for 3/4/5-channel inputs. Geometry is unchanged -> boxes valid.
-
-    ``seeded=True`` draws the nightify noise generator's seed from torch's RNG, so a
-    seeded / resumed run reproduces the same darkening; the default keeps the
-    historical fresh-entropy behaviour.
     """
 
     _transformed_types = (torch.Tensor,)
 
     def __init__(self, p=0.5, bright_range=(0.005, 0.5), log_bright=True,
-                 curriculum=True, total_epochs=30, mid_bright=0.06, seeded=False, strict=False):
+                 curriculum=True, total_epochs=30, mid_bright=0.06):
         super().__init__()
-        # strict: refuse to build when nightify_aic is not importable, instead of silently passing images through.
-        if strict and nightify is None:
-            raise ImportError('RandomDNDTNightify(strict=True): nightify_aic not importable; put scripts/lib on PYTHONPATH')
         self.p = p
         self.bright_range = bright_range
         self.log_bright = log_bright
         self.curriculum = curriculum
         self.total_epochs = total_epochs
         self.mid_bright = mid_bright
-        self.seeded = seeded
 
     @staticmethod
     def _log_uniform(lo, hi, u):
@@ -386,13 +378,10 @@ class RandomDNDTNightify(T.Transform):
         epoch = None
         if len(flat_inputs) > 2:
             epoch = getattr(flat_inputs[2], "epoch", None)
-        params = {
+        return {
             "apply": bool(torch.rand(1).item() < self.p),
             "target_bright": self._sample_bright(epoch),
         }
-        if self.seeded:
-            params["seed"] = int(torch.randint(0, 2**31 - 1, (1,)).item())
-        return params
 
     def transform(self, inpt, params):
         if not params["apply"]:
@@ -404,7 +393,7 @@ class RandomDNDTNightify(T.Transform):
         aux = inpt[3:]
         arr = (rgb.mul(255).round().byte().cpu().numpy()
                .transpose(1, 2, 0))
-        out = nightify(arr, np.random.default_rng(params.get("seed")), params["target_bright"])
+        out = nightify(arr, np.random.default_rng(), params["target_bright"])
         ten = torch.from_numpy(out).float().div(255.0).permute(2, 0, 1)
         if aux.shape[0] == 0:
             return ten
@@ -542,39 +531,6 @@ RandomHorizontalFlip = register()(T.RandomHorizontalFlip)
 # RandomAffine is purely spatial, so it treats all C channels identically --
 # safe for 6ch input, unlike the colour ops which must be RGB-only.
 RandomAffine = register()(T.RandomAffine)
-
-
-@register()
-class RandomMicroShift(T.Transform):
-    """Sub-grid / micro-pixel spatial translation augmentation for multi-channel inputs.
-    Applies small pixel-level translations (e.g. max_shift_px=16) to simulate camera
-    jitter and break phase-dependent grid quantization on discrete feature maps.
-    """
-    def __init__(self, max_shift_px=16, p=0.5):
-        super().__init__()
-        self.max_shift_px = max_shift_px
-        self.p = p
-
-    def forward(self, *inputs: Any) -> Any:
-        is_single_seq = len(inputs) == 1 and isinstance(inputs[0], (tuple, list))
-        unpacked = inputs[0] if is_single_seq else inputs
-
-        if torch.rand(1).item() > self.p:
-            return inputs[0] if is_single_seq else (unpacked if len(unpacked) > 1 else unpacked[0])
-
-        img = unpacked[0]
-        if hasattr(img, 'shape'):
-            h, w = img.shape[-2:]
-        else:
-            h, w = F.get_size(img)
-
-        trans = T.RandomAffine(degrees=0, translate=(float(self.max_shift_px)/w, float(self.max_shift_px)/h))
-        res = trans(*unpacked)
-        if is_single_seq:
-            return tuple(res) if isinstance(inputs[0], tuple) else list(res)
-        return res
-
-
 Resize = register()(T.Resize)
 # ToImageTensor = register()(T.ToImageTensor)
 # ConvertDtype = register()(T.ConvertDtype)

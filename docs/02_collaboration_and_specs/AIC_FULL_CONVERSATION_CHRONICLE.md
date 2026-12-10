@@ -57,7 +57,7 @@
 ### 1.2 计算与存储环境演化
 - **本地环境**：NVIDIA GeForce RTX 5060 Ti (15.5GB VRAM)，用于前期轻量级探索与算法原型验证。
 - **远端超算节点**：
-  - 实例：`seeta` (IP: `<server-ip>:<port>`，网络接口绑定 `-o BindInterface=wlp7s0`)
+  - 实例：`seeta` (IP: `116.172.66.188:34670`，网络接口绑定 `-o BindInterface=wlp7s0`)
   - GPU：NVIDIA RTX PRO 6000 Blackwell (96GB 显存，单卡满血旗舰)
   - CPU：208 核高性能多线程计算节点
   - 显存/内存加速：`/dev/shm/aic_cache` 全模态 RAM 内存盘高速缓存（全量载入 `visible`, `train_aligned_ir`, `train_lbg_ir`, `depth_p0`），训练 I/O 耗时彻底归零。在 Sovereign V12 阶段启用 `total_batch_size: 24`，8 轮完整训练仅用时 15 分 55 秒，显存利用率稳定在 70.2GB / 96GB。
@@ -320,12 +320,12 @@ $$M_{clean} = 1.0 - \mathbb{I}(Y < 0.28 \land Z < 0.02) - \mathbb{I}(Y > 0.48 \l
   - 启动脚本：`scripts/train/run_sovereign_v11_csrg_plus_rtx6000.sh`
 
 ### 5.3 核心网络架构与算子源码
-- **MHLA 与 DIAM 顶会算子**：[`vendor/DEIMv2/engine/deim/sovereign_v6_modules.py`](../../vendor/DEIMv2/engine/deim/sovereign_v6_modules.py)
-- **双核多模态混合编码器 (Mamba + MHLA)**：[`vendor/DEIMv2/engine/deim/hybrid_encoder.py`](../../vendor/DEIMv2/engine/deim/hybrid_encoder.py)
-- **DIAM 骨架交互与自适应锐化解码头**：[`vendor/DEIMv2/engine/deim/dfine_decoder.py`](../../vendor/DEIMv2/engine/deim/dfine_decoder.py)
-- **傅里叶对比正则化损失 (cuFFT)**：[`vendor/DEIMv2/engine/deim/deim_criterion.py`](../../vendor/DEIMv2/engine/deim/deim_criterion.py)
-- **内生化 CAA-SAHI 前向推断核心**：[`vendor/DEIMv2/engine/deim/deim.py`](../../vendor/DEIMv2/engine/deim/deim.py)
-- **天水深度去噪与多模态主干**：[`vendor/DEIMv2/engine/backbone/dynamic_multimodal_modules.py`](../../vendor/DEIMv2/engine/backbone/dynamic_multimodal_modules.py)
+- **MHLA 与 DIAM 顶会算子**：[`vendor/DEIMv2/engine/deim/sovereign_v6_modules.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/deim/sovereign_v6_modules.py)
+- **双核多模态混合编码器 (Mamba + MHLA)**：[`vendor/DEIMv2/engine/deim/hybrid_encoder.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/deim/hybrid_encoder.py)
+- **DIAM 骨架交互与自适应锐化解码头**：[`vendor/DEIMv2/engine/deim/dfine_decoder.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/deim/dfine_decoder.py)
+- **傅里叶对比正则化损失 (cuFFT)**：[`vendor/DEIMv2/engine/deim/deim_criterion.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/deim/deim_criterion.py)
+- **内生化 CAA-SAHI 前向推断核心**：[`vendor/DEIMv2/engine/deim/deim.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/deim/deim.py)
+- **天水深度去噪与多模态主干**：[`vendor/DEIMv2/engine/backbone/dynamic_multimodal_modules.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/backbone/dynamic_multimodal_modules.py)
 
 ---
 
@@ -335,7 +335,7 @@ $$M_{clean} = 1.0 - \mathbb{I}(Y < 0.28 \land Z < 0.02) - \mathbb{I}(Y > 0.48 \l
    - 远端 96GB 超级工作站全速进行 $1152 \times 2048$ 零插值超高清训练；
    - 重点监控第 52 轮（关闭 Mixup/CopyBlend）与第 58 轮（彻底切除增强退火），确保损失与 mAP 达到物理极值点。
 2. **第二优先级行动：Compact 7,100~7,200 黄金提交包制备**
-   - 训练完成后提取 `best_stg2.pth`，执行 [`scripts/inference/generate_sovereign_v23_submissions.py`](../../scripts/inference/generate_sovereign_v23_submissions.py)；
+   - 训练完成后提取 `best_stg2.pth`，执行 [`scripts/inference/generate_sovereign_v23_submissions.py`](file:///home/constant/CodeBuddy/Dev/AIC/scripts/inference/generate_sovereign_v23_submissions.py)；
    - 严格匹配官方测试集 7,086 目标先验，生成 Compact 7,100~7,200 框提交包并通过 `check_submission.py` 质检；
    - 冲击复赛天梯榜 58 ~ 60+ 分！
 
@@ -447,7 +447,7 @@ graph TD
   - 传统 NMS 与初版 NDSL 均依赖对称交并比 $\text{IoU} = \frac{|A \cap B|}{|A \cup B|}$；
   - 对于孔雀等具有细长尾羽的特殊生物，尾羽面积远大于身体且两框重叠交集相对总体并集较小，导致对称 $\text{IoU}$ 轻易跌破 0.25 门限，网络匹配器因而分配了两个独立的 Query 正样本，将“身体”与“尾巴”割裂预测为两只 `animal`。
 - **模型级原生修复**：
-  - 在 [`vendor/DEIMv2/engine/deim/deim_criterion.py`](../../vendor/DEIMv2/engine/deim/deim_criterion.py) 的 `DEIMCriterion` 中升级近邻冗余损失（NDSL），引入 **空间包含度比率（Containment Ratio）**：
+  - 在 [`vendor/DEIMv2/engine/deim/deim_criterion.py`](file:///home/constant/CodeBuddy/Dev/AIC/vendor/DEIMv2/engine/deim/deim_criterion.py) 的 `DEIMCriterion` 中升级近邻冗余损失（NDSL），引入 **空间包含度比率（Containment Ratio）**：
     $$\text{Containment}(B_1, B_2) = \frac{\text{Area}(B_1 \cap B_2)}{\min(\text{Area}(B_1), \text{Area}(B_2))}$$
   - **动态挂件惩罚机制**：当两个同类候选 Query 满足 $\text{Containment} \ge 0.40$ 或 $\text{IoU} \ge 0.25$ 时，判定较小框为从属局部挂件/肢体分裂，对其分类 Logits 施加高达 **$3.5\times$ 负向梯度惩罚**；
   - 驱动网络在特征层抑制局部肢体 Query 的置信度，强行迫使单一主 Query 扩张包围盒，将身体与长尾统一回归为一个完整的整体大框。
@@ -578,7 +578,7 @@ graph TD
 ### 1. 用户核心指令
 > **“先不研究这个，只考虑怎么准，模型能力怎么强，先不管比赛成绩”**  
 > **“3D 物理空间法向量门控，多模态多维物理相干性验证，内生几何方差平滑不是本来就有吗，做支柱三：端到端纯净无偏训练”**  
-> **“ssh -p <port> root@<seetacloud-host> 开机了”**
+> **“ssh -p 33715 root@connect.westd.seetacloud.com 开机了”**
 
 ### 2. 纯净架构工程设计与落地
 - **零人工干预与原生平衡**：
@@ -658,78 +658,3 @@ graph TD
 - V28 **未产出提交包**：推理时容器失去 GPU 驱动（`v28_infer.log` → `Found no NVIDIA driver on your system`）；
 - 官方实测最高分仍为 **V23 TADL 53.555**，V24~V28 尚未超越；
 - **下一版 V29 截至 2026-10-07 尚未启动**：远端无训练进程，`configs/`、`outputs/`、`logs/` 均无 `v29` 痕迹。
-
----
-
-## 阶段九：Sovereign V29 ~ V33 2.5K 超高清升维与一对多密集辅助监督探索 (2026-10-09 ~ 2026-10-15)
-
-### 1. 2.5K (1440×2560) 原生超高清与 Meta DINOv3 在线微创蒸馏
-- **升维背景**：672 底模与 2048 分辨率下的几何红利已充分吸收，为突破微小无人机与极端远景小目标的几何感知瓶颈，全面升维至 2.5K (1440×2560) 原生画幅。
-- **V29 在线微创蒸馏**：首创在 2.5K 画幅下将 Meta 官方 300M 参数的 DINOv3-ViT-Large 语义特征微创蒸馏至 CNN 骨干（`distill_cos_weight: 1.0`, `distill_gram_weight: 0.5`，2x 下采样设计仅耗 2.0GB 显存）。V29 Cycle 5 斩获 7,178 框，mAP 达 0.5808。
-- **V30 CSSP 谱空感知**：引入谱空互补通道与自适应加权门控 (ABC)，8 轮快速微调 AP50 冲至 0.8744。
-
-### 2. 辅助监督与物理图引导
-- **V31 Co-ATSS 一对多辅助密集监督**：彻底解决 DETR 类模型一对一匈牙利匹配在前期正样本梯度稀疏、收敛缓慢的死穴；训练阶段提供丰富正向梯度，推理阶段自动切除辅助头，零推理开销。
-- **V32 PIG 物理归纳偏置**：引入地面几何拓扑与相机俯仰角先验约束，净降 130 处空旷背景虚警。
-- **V33 跨模态差分失败清退**：CmDRM 差分残差调制破坏主干语义稳定性，引发小样本灾难性遗忘 (mAP 暴跌至 0.267)，团队果断物理清退并归档负例经验。
-
----
-
-## 阶段十：Sovereign V34 ~ V37 纯血从零冷启动生产与 P2-CSRG 浅层高频手术 (2026-10-15 ~ 2026-10-21)
-
-### 1. Clean-Slate 从零冷启动生产规范确立
-- **彻底脱离旧权重**：为彻底杜绝历史微调权重、多段式预训练及质量补标带来的潜在数据污染与官方口径偏倚，确立从开源 COCO 底模 50 轮全量从零冷启动生产规范。
-- **Sovereign V34 (纯血一代)**：2.5K 原生 + DINOv3 语义蒸馏 + Co-ATSS 辅助头，达成从零冷启动生产基线（mAP 52.03% / AP50 82.03% / 7,175 框）。
-
-### 2. 空间排斥独占查询与 P2 浅层高频特征释放
-- **Sovereign V35 (独占查询二代)**：针对 Co-ATSS 在目标中心区域激发多重正样本导致 180 对同实体多框重叠的问题，发明 **SDQS（空间排斥独占查询选择）**，在 Decoder 入口执行 $3 \times 3$ 空间局部极大值滤波，强行压制中心峰值周围紧邻单元，使测试集重叠框清零至 0 对。
-- **Sovereign V36 (P2-v10 直通三代)**：
-  - 释放主干网 Stage 0（Stride 4, $360 \times 640$ 高精细粒度特征图）；
-  - 引入 **P2-CSRG 跨尺度双路保峰池化 (Avg+Max)**，严格零初始化无损直通 HybridEncoder P3；
-  - 解决 micro-batch 激活图驻留引发的显存泄漏，纯 FP32 下单步压缩至 0.95s；
-  - 50 轮纯 FP32 冷启动完赛：mAP 53.98%，AP50 达到 83.69%，UAV（微小无人机）AP50 跃升至 95.49%，产出 7,260 框官方 Phase 2 提交包。
-- **Sovereign V37**：针对测试集双目极线微小装配偏差，完成 +1px 亚像素平移诊断（AP 52.02%），为纯净基准提供双目对齐实证边界。
-
----
-
-## 阶段十一：纯净基准 v1（Clean Baseline v1）14 项通用缺陷修复与 55.94% 纯血历史最高纪录 (2026-10-22 ~ 2026-10-24)
-
-### 1. 14 项通用正确性缺陷全链路闭环
-在启动纯净基准前，团队对框架进行地毯式审计，彻底修复 14 项隐蔽缺陷：
-1. 修复 SyncBN 在单卡/多流下的跨卡统计量越界污染；
-2. 修复 BoxCoder 边界溢出引发的隐蔽 NaN 梯度（增加边界 clamp 守卫）；
-3. 修复 P2-v10 跨尺度高频特征与 HybridEncoder 层级维度的严苛对齐；
-4. 彻底移除 eval_idx 单应重映射几何漂移；
-5. 闭环 test 阶段与 train 阶段的红外对齐流水线不对称性；
-6. 修复 Co-ATSS 回归损失在 `co_aux_head.py` 与 `deim_criterion.py` 中的双重乘权 Bug；
-7. 解决 micro-batch 梯度累加中计算图引用未解除导致的内存驻留；
-8. 修复 depth 16-bit 归一化极值与反向倒转；
-9. 升级现代算力混合精度引擎：启用 Blackwell BF16 AMP + TF32 + 异步 Pin-memory；
-10. 修复分类 Head 正负样本权重不平衡截断；
-11. 修复 EMA 权重衰减率热身步数越界；
-12. 修复 Focal Loss 在零框纯背景图中的非有限梯度；
-13. 修复夜化增强模块导入静默失败降级；
-14. 修复全流程 CRLF 换行规范与多模态通道装配锁相。
-
-### 2. 算力迁移与 Turbo 架构极限加速
-- 由存在硬件位翻转故障的 ailab40 GPU1 迁移至 SeetaCloud RTX PRO 6000 Blackwell 单卡（96GB）；
-- 实施 Blackwell Turbo 优化：原生 BF16 AMP（保持与 FP32 完全同构的 $10^{38}$ 动态指数范围，消除 FP16 溢出）+ TF32 + 8 进程持久异步预取，单步耗时由 2.25s 缩短至 0.76s（3.0× 加速），整周期训练压缩至 9.5 小时。
-
-### 3. 纯净基准 v1 训练完赛战报（46/50 轮）
-- **验证集创纪录成绩（1440×2560 全画幅，官方旧标注口径 200 张）**：
-  - **峰值检查点**：**Epoch 37** (`best.pth`, 3.5 GB)
-  - **$mAP (0.50:0.95)$**：**0.5594 (55.94%)**（刷新全项目从零冷启动纯血训练历史最高纪录！超越 V36 达 **+1.96pp**）
-  - **$AP_{50}$**：**0.8657 (86.57%)**（超越 V36 达 **+2.88pp**，全集极限定位精度大幅跨越）
-  - **$AP_{75}$**：**0.6227 (62.27%)**（高严苛度几何回归跨越 62%）
-  - **$AP_{small}$**：**0.3558 (35.58%)**（超越 V36 达 **+3.60pp**，浅层高频边缘释放红利凸显）
-  - **$AP_{large}$**：**0.7142 (71.42%)**
-- **各关键类别表现**：
-  - `uav`（微小无人机）：AP50 95.49%，mAP 54.47%；
-  - `car`（车辆）：AP50 90.98%，mAP 57.76%；
-  - `seat`（长凳/座椅）：AP50 84.22%，mAP 69.27% (AP75 76.95%)；
-  - `light`（交通灯/路灯）：AP50 89.17%，mAP 55.36%；
-  - `animal`（动物）：AP50 85.42%，mAP 56.99%；
-  - `tricycle`（三轮车）：AP50 100.0%，mAP 60.00%。
-- **全 37 版本 AP 演变大表与模型结构演进全景表落地**：
-  - 生成专业双表 Excel 报告：`outputs/reports/AIC2026_All_37_Versions_AP_Master_Comparison.xlsx`；
-  - 包含性能对比表与六大维度模型结构演变表，系统梳理从早期 672 到 2048 TADL 再到 2.5K 纯血基准的完整技术演进全貌。

@@ -1,7 +1,5 @@
 # 官方测试集物理先验与提交包置信度阈值科学设定依据
 
-> ⚠️ **历史阈值策略已撤回（2026-10-31 标注）**：本文 §二(2)、§四、§五 的"τ≥0.500 统一铁律 / 总框 7,000–7,200 / 单图 max 60"是 V22/V23 时期做法，已由 CLAUDE §5 与 MODEL_RECORDS §四十六撤回。**现行规则：每图 ≤100 框（AGENTS 红线 4）；阈值只在有标注的 200 张验证集上定，无标签测试集的总框数不能证明优劣。** 本文的**官方先验数据**（Phase 1/2/3 目标数 4,849 / 7,086 / 12,900 与类别/尺寸/密度分布）仍是唯一来源，继续有效。
-
 > **文档性质**: 竞赛官方数据先验与推理后处理超参（置信度门限 / Top-K）的数学与实测依据  
 > **归档位置**: `docs/01_competition/SUBMISSION_CONFIDENCE_THRESHOLD_PRIOR.md`
 
@@ -267,6 +265,6 @@
    - 官方物理分布图表证实单图极限 $\le 30$ 框，60 框留足了 100% 遮挡缓冲空间，彻底切断长尾 query 幻影；
 3. **Sovereign V23 登顶行动**：
    - Sovereign V23 为**两段式**：Stage A（补标口径，`sovereign_v23_zero_distort_2048_fast32`，72 轮排程预训练）→ Stage B（官方旧标注口径，TADL 精调，**实跑 21 轮**）产出的交付权重；
-   - 训练完成后，统一由 [`scripts/inference/generate_sovereign_v23_submissions.py`](../../scripts/inference/generate_sovereign_v23_submissions.py) 产出精确卡位在 7,100~7,200 框的黄金提交包，直接冲击 58 ~ 60+ 分！
+   - 训练完成后，统一由 [`scripts/inference/generate_sovereign_v23_submissions.py`](file:///home/constant/CodeBuddy/Dev/AIC/scripts/inference/generate_sovereign_v23_submissions.py) 产出精确卡位在 7,100~7,200 框的黄金提交包，直接冲击 58 ~ 60+ 分！
 
 

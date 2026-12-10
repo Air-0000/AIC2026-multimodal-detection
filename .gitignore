@@ -15,9 +15,7 @@ weights/
 weight/
 
 # ===== 原始数据 & 派生数据集 (重生成成本高, 不入库) =====
-# 只锚定仓库根目录的竞赛原始数据（目录或软链均匹配）。不要改回不带 / 前缀的 dataset/：
-# 它会连带忽略 vendor/DEIMv2 下 engine/data/dataset、configs/dataset、tools/dataset 三个代码目录。
-/dataset
+dataset/
 /data_aux/
 **/work_dir/
 
@@ -41,7 +39,6 @@ vendor/cv-model-improvement-master/
 work/
 
 # ===== 日志 / 临时文件 / 探针产物 =====
-logs/
 *.log
 *.pkl
 *.out
